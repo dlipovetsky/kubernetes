@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-package test
+package strict_test
 
 import (
 	"os"
@@ -38,8 +38,8 @@ func TestVerifyUnmarshalStrict(t *testing.T) {
 		pathTestData = "testdata/"
 	)
 
-	var schemes = []*runtime.Scheme{kubeadmscheme.Scheme, componentconfigs.Scheme}
-	var testFiles = []struct {
+	schemes := []*runtime.Scheme{kubeadmscheme.Scheme, componentconfigs.Scheme}
+	testFiles := []struct {
 		fileName      string
 		kind          string
 		groupVersion  schema.GroupVersion
