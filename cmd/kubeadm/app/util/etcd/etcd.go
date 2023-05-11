@@ -419,7 +419,7 @@ func (c *Client) addMember(name string, peerAddrs string, isLearner bool) ([]Mem
 
 		// If the error indicates that the peer already exists, exit early. In this situation, resp is nil, so
 		// call out to MemberList to fetch all the members before returning.
-		if errors.Is(err, rpctypes.ErrPeerURLExist) {
+		if errors.Is(err, rpctypes.ErrPeerURLExist) || errors.Is(err, rpctypes.ErrMemberExist){
 			klog.V(5).Info("The peer URL for the added etcd member already exists. Fetching the existing etcd members")
 			var listResp *clientv3.MemberListResponse
 			listResp, err = cli.MemberList(ctx)
