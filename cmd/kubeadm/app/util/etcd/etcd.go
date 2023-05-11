@@ -348,7 +348,7 @@ func (c *Client) RemoveMember(id uint64) ([]Member, error) {
 		if err == nil {
 			return true, nil
 		}
-		if errors.Is(rpctypes.ErrMemberNotFound, err) {
+		if errors.Is(err, rpctypes.ErrMemberNotFound) {
 			klog.V(5).Infof("Member was already removed, because member %016x was not found", id)
 			return true, nil
 		}
@@ -486,7 +486,7 @@ func (c *Client) MemberPromote(learnerID uint64) error {
 		defer cancel()
 
 		_, err = cli.MemberPromote(ctx, learnerID)
-		if errors.Is(rpctypes.ErrMemberNotLearner, err) {
+		if errors.Is(err, rpctypes.ErrMemberNotLearner) {
 			klog.V(5).Info("[etcd] Member %016x is already a voting member: %016x", learnerID)
 			return true, nil
 		}
