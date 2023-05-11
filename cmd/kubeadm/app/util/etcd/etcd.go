@@ -462,33 +462,9 @@ func (c *Client) addMember(name string, peerAddrs string, isLearner bool) ([]Mem
 	return ret, nil
 }
 
-// isLearner returns true if the given member ID is a learner.
-func (c *Client) isLearner(memberID uint64) (bool, error) {
-	resp, err := c.listMembers()
-	if err != nil {
-		return false, err
-	}
-
-	for _, member := range resp.Members {
-		if member.ID == memberID && member.IsLearner {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
 // MemberPromote promotes a member as a voting member. If the given member ID is already a voting member this method
 // will return early and do nothing.
 func (c *Client) MemberPromote(learnerID uint64) error {
-	isLearner, err := c.isLearner(learnerID)
-	if err != nil {
-		return err
-	}
-	if !isLearner {
-		klog.V(1).Infof("[etcd] Member %016x already promoted.", learnerID)
-		return nil
-	}
-
 	klog.V(1).Infof("[etcd] Promoting a learner as a voting member: %016x", learnerID)
 	cli, err := c.newEtcdClient(c.Endpoints)
 	if err != nil {
@@ -510,6 +486,10 @@ func (c *Client) MemberPromote(learnerID uint64) error {
 		defer cancel()
 
 		_, err = cli.MemberPromote(ctx, learnerID)
+		if errors.Is(rpctypes.ErrMemberNotLearner, err) {
+			klog.V(5).Info("[etcd] Member %016x is already a voting member: %016x", learnerID)
+			return true, nil
+		}
 		if err == nil {
 			klog.V(1).Infof("[etcd] The learner was promoted as a voting member: %016x", learnerID)
 			return true, nil
